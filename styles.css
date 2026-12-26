@@ -27,22 +27,17 @@ html, body {
   width: 70vw
 }
 
-#list, #card {
+#list {
   height: 100vh;
   width: 30vw;
   overflow-y: scroll;
 }
 
-#tree-list {
-  /* border: 1px solid black; */
-}
-
-tr:hover {
+#tree-list tr:not(:first-child):hover {
   cursor: pointer;
   background-color: greenyellow;
 }
 
-#card {
-  display: none;
-
+#quantity {
+  /* text-align: right; */
 }
