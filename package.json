@@ -1,0 +1,16 @@
+{
+  "name": "trees-app",
+  "version": "1.0.0",
+  "description": "query vancouver parks",
+  "main": "parks.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "tj stoll",
+  "license": "ISC",
+  "dependencies": {
+    "@jsonquerylang/jsonquery": "^5.1.1",
+    "react-dom": "^19.3.1"
+  }
+}
