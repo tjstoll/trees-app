@@ -19,18 +19,22 @@ html, body {
 
 #app {
   display: flex;
-  justify-content: stretch;
+  flex-direction: column-reverse;
 }
 
 #map {
-  height: 100vh;
-  width: 70vw
+  height: 60vh;
 }
 
 #list {
-  height: 100vh;
-  width: 30vw;
+  height: 40vh;
   overflow-y: scroll;
+  padding: 10px;
+  box-sizing: border-box;
+
+}
+th {
+  text-align: left;
 }
 
 #tree-list tr:not(:first-child):hover {
@@ -38,13 +42,23 @@ html, body {
   background-color: greenyellow;
 }
 
-#quantity {
-  /* text-align: right; */
-}
-
 #search {
-  display: flex;
+  box-sizing: border-box;
+  display: none;
   flex-direction: column;
   gap: 15px;
-  padding: 15px 0 15px 5px;
+  position: fixed;
+  top: 0;
+  /* left: 0; */
+  z-index: 2;
+  background-color: white;
+  margin: 5px;
+  padding: 15px;
+  place-self: center;
+  border-radius: 10px;
+  overflow-y: scroll;
+  max-height: 98vh;
+  width: 90vw;
+  border: 1px solid grey;
+  box-shadow: 0px 0px 20px black;
 }

@@ -93,7 +93,7 @@ const build_tree_list = function(list_by, selected_neighbourhood, word_search) {
   // console.log(query)
   const all_trees = jsonquery(trees, query)
   const tree_names = jsonquery(all_trees, "keys()")
-  number_of_results_div.innerText = tree_names.length
+  number_of_results_div.innerText = `Number of Results: ${tree_names.length}`
   tree_names.forEach(tree_name => {
     // Build list of tree names and qauntity
     const number_of_trees = all_trees[tree_name].length
@@ -151,9 +151,13 @@ const build_tree_list = function(list_by, selected_neighbourhood, word_search) {
 // ============================================================================
 // submit form
 // ============================================================================
-const submit = document.getElementById("submit")
-submit.addEventListener("click", (e) => {
-  e.preventDefault()
+
+const handleSubmit = function(e) {
+  if (e) {
+    e.preventDefault()
+  }
+
+  close_search(null)
   // console.log(marker_layer_group)
   // console.log(polygon_layer_group)
   const list_by = document.querySelector("input[name='name']:checked")?.value
@@ -175,4 +179,29 @@ submit.addEventListener("click", (e) => {
 
   remove_all_pins()
   build_tree_list(list_by, selected_neighbourhood, word_search)
+
+}
+
+const submit = document.getElementById("submit")
+submit.addEventListener("click", handleSubmit)
+
+// ============================================================================
+// UI Controls
+// ============================================================================
+const open_search = document.getElementById("btn-open-search")
+open_search.addEventListener("click", (e) => {
+  const search = document.getElementById("search")
+  search.style.display = "flex"
 })
+
+const close_search = function(e) {
+  if (e) {
+    e.preventDefault()
+  }
+  const search = document.getElementById("search")
+  search.style.display = "none"
+}
+const close_search_button = document.getElementById("btn-close-search")
+close_search_button.addEventListener("click", close_search)
+// On load
+handleSubmit(null)

@@ -33,6 +33,7 @@
   <div id="app">
     <div id="list">
       <form id="search">
+        <button id="btn-close-search">Close Search</button>
         <input type="text" name="word-search" id="word-search" placeholder="Search by word...">
         <fieldset id="list-by">
           <legend>List By:</legend>
@@ -60,7 +61,11 @@
       </form>
 
       <div>
-        <p>Number of Results: <span id="number-of-results"></span></p>
+        <button id="btn-open-search">Open Search</button>
+      </div>
+
+      <div>
+        <p id="number-of-results"></p>
       </div>
 
       <table id="tree-list">
