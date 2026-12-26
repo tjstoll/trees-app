@@ -20,21 +20,10 @@ const polygon_layer_group = new LayerGroup()
 polygon_layer_group.addTo(map)
 
 const remove_all_pins = function() {
-  // map.eachLayer((l) => {
-  //   if (!(l instanceof TileLayer) && !(l instanceof Polygon)) {
-  //     // console.log(`TileLayer: ${l instanceof TileLayer}; Polygon: ${l instanceof Polygon}`)
-  //     map.removeLayer(l)
-  //   }
-  // })
   marker_layer_group.clearLayers()
 }
 
 const remove_all_polygons = function() {
-  // map.eachLayer((l) => {
-  //   if (l instanceof Polygon) {
-  //     map.removeLayer(l)
-  //   }
-  // })
   polygon_layer_group.clearLayers()
 }
 
@@ -49,6 +38,7 @@ async function loadData(filename) {
 
 // Trees
 const trees = await loadData("public-trees")
+// console.log(jsonquery(trees, 'filter(regex(.common_name, "cherry", "i"))'))
 const neighbourhoods_list = jsonquery(trees, "sort(.local_area) | groupBy(.local_area) | keys()")
 neighbourhoods_list.pop() // remove null
 // Local area boundaries
@@ -81,7 +71,8 @@ neighbourhoods_list.forEach(neighbourhood => {
 // Make list of tree names
 // ============================================================================
 
-const build_tree_list = function(list_by, selected_neighbourhood) {
+const build_tree_list = function(list_by, selected_neighbourhood, word_search) {
+  const number_of_results_div = document.getElementById("number-of-results")
   // Build header
   const tree_list = document.getElementById("tree-list")
   const header_row = document.createElement("tr")
@@ -95,13 +86,14 @@ const build_tree_list = function(list_by, selected_neighbourhood) {
   header_row.appendChild(header_name)
   tree_list.appendChild(header_row)
 
-  // Populate list
-  const query = `${
-    selected_neighbourhood != "All" ?
-      'filter(.local_area == "'+selected_neighbourhood+'") | ' : ""
-  }sort(.${list_by}) | groupBy(.${list_by})`
+  // Build query
+  const neighbourhood_query = selected_neighbourhood != "All" ? `filter(.local_area == "${selected_neighbourhood}") | ` : ""
+  const word_query = word_search != "" ? `filter(regex(.${list_by}, "${word_search.replace(' ', '|')}", "i")) | ` : ""
+  const query = `${neighbourhood_query}${word_query}sort(.${list_by}) | groupBy(.${list_by})`
+  // console.log(query)
   const all_trees = jsonquery(trees, query)
   const tree_names = jsonquery(all_trees, "keys()")
+  number_of_results_div.innerText = tree_names.length
   tree_names.forEach(tree_name => {
     // Build list of tree names and qauntity
     const number_of_trees = all_trees[tree_name].length
@@ -166,6 +158,7 @@ submit.addEventListener("click", (e) => {
   // console.log(polygon_layer_group)
   const list_by = document.querySelector("input[name='name']:checked")?.value
   const selected_neighbourhood = document.querySelector("input[name='local_area']:checked")?.value
+  const word_search = document.querySelector("input[name='word-search']").value
 
   // Add neighbourhood polygon if requested
   remove_all_polygons()
@@ -181,5 +174,5 @@ submit.addEventListener("click", (e) => {
   }
 
   remove_all_pins()
-  build_tree_list(list_by, selected_neighbourhood)
+  build_tree_list(list_by, selected_neighbourhood, word_search)
 })
