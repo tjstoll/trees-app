@@ -1,5 +1,5 @@
 import { jsonquery } from './node_modules/@jsonquerylang/jsonquery/lib/jsonquery.js'
-import {LeafletMap, TileLayer, Marker, LayerGroup, LayersControl, DefaultIcon} from 'leaflet';
+import {LeafletMap, TileLayer, Marker, LayerGroup, LayersControl, DefaultIcon, Polygon} from 'leaflet';
 
 // ============================================================================
 // Map
@@ -14,12 +14,28 @@ new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 	attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 }).addTo(map);
 
+const marker_layer_group = new LayerGroup()
+marker_layer_group.addTo(map)
+const polygon_layer_group = new LayerGroup()
+polygon_layer_group.addTo(map)
+
 const remove_all_pins = function() {
-  map.eachLayer((l) => {
-    if (!(l instanceof TileLayer)) {
-      map.removeLayer(l)
-    }
-  })
+  // map.eachLayer((l) => {
+  //   if (!(l instanceof TileLayer) && !(l instanceof Polygon)) {
+  //     // console.log(`TileLayer: ${l instanceof TileLayer}; Polygon: ${l instanceof Polygon}`)
+  //     map.removeLayer(l)
+  //   }
+  // })
+  marker_layer_group.clearLayers()
+}
+
+const remove_all_polygons = function() {
+  // map.eachLayer((l) => {
+  //   if (l instanceof Polygon) {
+  //     map.removeLayer(l)
+  //   }
+  // })
+  polygon_layer_group.clearLayers()
 }
 
 // ============================================================================
@@ -31,13 +47,13 @@ async function loadData(filename) {
   return data
 }
 
+// Trees
 const trees = await loadData("public-trees")
-// const all_trees = jsonquery(trees, "sort(.common_name) | groupBy(.common_name)")
-// const tree_names = jsonquery(all_trees, "keys()")
-// console.log(jsonquery(trees, "filter(.local_area == 'Arbutus Ridge')"))
-
 const neighbourhoods_list = jsonquery(trees, "sort(.local_area) | groupBy(.local_area) | keys()")
-// console.log(neighbourhoods_list)
+neighbourhoods_list.pop() // remove null
+// Local area boundaries
+const local_area_boundaries = await loadData("local-area-boundary")
+// console.log(local_area_boundaries[0])
 
 // ============================================================================
 // Make list of neignourhoods
@@ -66,8 +82,6 @@ neighbourhoods_list.forEach(neighbourhood => {
 // ============================================================================
 
 const build_tree_list = function(list_by, selected_neighbourhood) {
-  console.log(list_by)
-  console.log(selected_neighbourhood)
   // Build header
   const tree_list = document.getElementById("tree-list")
   const header_row = document.createElement("tr")
@@ -86,7 +100,6 @@ const build_tree_list = function(list_by, selected_neighbourhood) {
     selected_neighbourhood != "All" ?
       'filter(.local_area == "'+selected_neighbourhood+'") | ' : ""
   }sort(.${list_by}) | groupBy(.${list_by})`
-  console.log(query)
   const all_trees = jsonquery(trees, query)
   const tree_names = jsonquery(all_trees, "keys()")
   tree_names.forEach(tree_name => {
@@ -105,8 +118,8 @@ const build_tree_list = function(list_by, selected_neighbourhood) {
 
     row.addEventListener("click", (e) => {
       // Create markers for all trees with this name
-      const tree_markers = []
       const selected_trees = all_trees[tree_name].slice(0, limit_trees ? 1000 : number_of_trees)
+      remove_all_pins()
       selected_trees.forEach(tree => {
         const tree_location = [tree['geo_point_2d']['lat'], tree['geo_point_2d']['lon']]
         const height = tree.height_m
@@ -137,13 +150,8 @@ const build_tree_list = function(list_by, selected_neighbourhood) {
           </table>
         `
         marker.bindPopup(marker_content)
-        tree_markers.push(marker)
+        marker_layer_group.addLayer(marker)
       });
-
-      remove_all_pins()
-
-      const layer = new LayerGroup(tree_markers)
-      map.addLayer(layer)
     })
   })
 }
@@ -154,8 +162,24 @@ const build_tree_list = function(list_by, selected_neighbourhood) {
 const submit = document.getElementById("submit")
 submit.addEventListener("click", (e) => {
   e.preventDefault()
-  remove_all_pins()
+  // console.log(marker_layer_group)
+  // console.log(polygon_layer_group)
   const list_by = document.querySelector("input[name='name']:checked")?.value
   const selected_neighbourhood = document.querySelector("input[name='local_area']:checked")?.value
+
+  // Add neighbourhood polygon if requested
+  remove_all_polygons()
+  if (selected_neighbourhood != "All") {
+    const area_polygon_coords = jsonquery(local_area_boundaries, `filter(.name == "${selected_neighbourhood}")`)[0].geom.geometry.coordinates[0]
+    area_polygon_coords.pop() // Remove last coordinate
+    // Reverse coordinates to be lat lon
+    const area_polygon_coords_latlon = area_polygon_coords.map(c => c.reverse())
+    const area_polygon = new Polygon(area_polygon_coords_latlon)
+    polygon_layer_group.addLayer(area_polygon)
+    // zoom the map to the polygon
+    map.fitBounds(area_polygon.getBounds());
+  }
+
+  remove_all_pins()
   build_tree_list(list_by, selected_neighbourhood)
 })
