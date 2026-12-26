@@ -8,12 +8,19 @@ var vancouver_centre = [49.24267812753309, -123.11221738321005];
 var map = new LeafletMap('map', {
   center: vancouver_centre,
   zoom: 12
-  // layers: [tree_layer]
 })
 new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 	maxZoom: 19,
 	attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 }).addTo(map);
+
+const remove_all_pins = function() {
+  map.eachLayer((l) => {
+    if (!(l instanceof TileLayer)) {
+      map.removeLayer(l)
+    }
+  })
+}
 
 // ============================================================================
 // Data
@@ -25,75 +32,130 @@ async function loadData(filename) {
 }
 
 const trees = await loadData("public-trees")
-const all_trees = jsonquery(trees, "sort(.common_name) | groupBy(.common_name)")
-const tree_names = jsonquery(all_trees, "keys()")
-console.log(trees[0])
+// const all_trees = jsonquery(trees, "sort(.common_name) | groupBy(.common_name)")
+// const tree_names = jsonquery(all_trees, "keys()")
+// console.log(jsonquery(trees, "filter(.local_area == 'Arbutus Ridge')"))
+
+const neighbourhoods_list = jsonquery(trees, "sort(.local_area) | groupBy(.local_area) | keys()")
+// console.log(neighbourhoods_list)
 
 // ============================================================================
-// Button
+// Make list of neignourhoods
 // ============================================================================
-const list_area = document.getElementById("list")
-const card = document.getElementById("card")
-const btn_close_card = document.getElementById("btn-close-card")
-btn_close_card.addEventListener("click", (e) => {
-  list_area.style.display = "block"
-  card.style.display = "none"
-})
+const neighbourhoods = document.getElementById("local_area")
+neighbourhoods_list.forEach(neighbourhood => {
+  const div = document.createElement("div")
+  const input = document.createElement("input")
+  const label = document.createElement("label")
 
-// ============================================================================
-// Functions
-// ============================================================================
-const buildCard = function(tree_name) {
-    card_content.innerHTML = ""
+  input.type = "radio"
+  input.name = "local_area"
+  input.value = neighbourhood
+  input.id = neighbourhood.replace(" ", "-")
 
-    const card_title = document.createElement('h2')
-    card_title.innerText = tree_name
-    card_content.appendChild(card_title)
-}
+  label.for = "local_area"
+  label.innerText = neighbourhood
+
+  div.appendChild(input)
+  div.appendChild(label)
+  neighbourhoods.appendChild(div)
+});
 
 // ============================================================================
 // Make list of tree names
 // ============================================================================
-const tree_list = document.getElementById("tree-list")
-const card_content = document.getElementById("card-content")
-tree_names.forEach(tree_name => {
-  // Build list of tree names and qauntity
-  const row = document.createElement('tr')
-  const name = document.createElement('td')
-  const qty = document.createElement('td')
-  name.innerHTML = `${tree_name}`
-  qty.innerHTML = `${all_trees[tree_name].length}`
-  row.appendChild(qty)
-  row.appendChild(name)
-  tree_list.appendChild(row)
 
-  row.addEventListener("click", (e) => {
-    // Close list area
-    list_area.style.display = "none"
-    card.style.display = "block"
+const build_tree_list = function(list_by, selected_neighbourhood) {
+  console.log(list_by)
+  console.log(selected_neighbourhood)
+  // Build header
+  const tree_list = document.getElementById("tree-list")
+  const header_row = document.createElement("tr")
+  const header_qty = document.createElement("th")
+  const header_name = document.createElement("th")
 
-    // Build Card
-    buildCard(tree_name)
+  tree_list.innerHTML = "";
+  header_qty.innerText = "Quantity"
+  header_name.innerText = list_by
+  header_row.appendChild(header_qty)
+  header_row.appendChild(header_name)
+  tree_list.appendChild(header_row)
 
-    // Create markers for all trees with this name
-    const tree_markers = []
-    const selected_trees = all_trees[tree_name]
-    selected_trees.forEach(tree => {
-      const tree_location = [tree['geo_point_2d']['lat'], tree['geo_point_2d']['lon']]
-      const height = tree.height_m
-      const diameter = tree.diameter_cm
-      const marker = new Marker(tree_location, {icon: new DefaultIcon({color: 'green'})})
-      marker.bindPopup(`<p>${tree_name}</p><p>Hieght: ${height}m</p><p>Diameter: ${diameter}cm</p>`)
-      tree_markers.push(marker)
-    });
+  // Populate list
+  const query = `${
+    selected_neighbourhood != "All" ?
+      'filter(.local_area == "'+selected_neighbourhood+'") | ' : ""
+  }sort(.${list_by}) | groupBy(.${list_by})`
+  console.log(query)
+  const all_trees = jsonquery(trees, query)
+  const tree_names = jsonquery(all_trees, "keys()")
+  tree_names.forEach(tree_name => {
+    // Build list of tree names and qauntity
+    const number_of_trees = all_trees[tree_name].length
+    const limit_trees = number_of_trees > 1001
+    const row = document.createElement('tr')
+    const name = document.createElement('td')
+    const qty = document.createElement('td')
+    name.innerHTML = `${tree_name}`
+    qty.innerHTML = `${number_of_trees}`
+    qty.id = "quantity"
+    row.appendChild(qty)
+    row.appendChild(name)
+    tree_list.appendChild(row)
 
-    map.eachLayer((l) => {
-      if (!(l instanceof TileLayer)) {
-        map.removeLayer(l)
-      }
+    row.addEventListener("click", (e) => {
+      // Create markers for all trees with this name
+      const tree_markers = []
+      const selected_trees = all_trees[tree_name].slice(0, limit_trees ? 1000 : number_of_trees)
+      selected_trees.forEach(tree => {
+        const tree_location = [tree['geo_point_2d']['lat'], tree['geo_point_2d']['lon']]
+        const height = tree.height_m
+        const diameter = tree.diameter_cm
+        const marker = new Marker(tree_location, {icon: new DefaultIcon({color: 'green'})})
+        const marker_content = `
+          <table>
+            <tr>
+              <td><b>Common Name:</b></td>
+              <td>${tree.common_name}</td>
+            </tr>
+            <tr>
+              <td><b>Species:</b></td>
+              <td>${tree.species_name}</td>
+            </tr>
+            <tr>
+              <td><b>Genus:</b></td>
+              <td>${tree.genus_name}</td>
+            </tr>
+            <tr>
+              <td><b>Height:</b></td>
+              <td>${height}m</td>
+            </tr>
+            <tr>
+              <td><b>Diamter:</b></td>
+              <td>${diameter}cm</td>
+            </tr>
+          </table>
+        `
+        marker.bindPopup(marker_content)
+        tree_markers.push(marker)
+      });
+
+      remove_all_pins()
+
+      const layer = new LayerGroup(tree_markers)
+      map.addLayer(layer)
     })
-
-    const layer = new LayerGroup(tree_markers)
-    map.addLayer(layer)
   })
+}
+
+// ============================================================================
+// submit form
+// ============================================================================
+const submit = document.getElementById("submit")
+submit.addEventListener("click", (e) => {
+  e.preventDefault()
+  remove_all_pins()
+  const list_by = document.querySelector("input[name='name']:checked")?.value
+  const selected_neighbourhood = document.querySelector("input[name='local_area']:checked")?.value
+  build_tree_list(list_by, selected_neighbourhood)
 })
