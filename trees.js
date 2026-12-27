@@ -1,5 +1,6 @@
 import { jsonquery } from './node_modules/@jsonquerylang/jsonquery/lib/jsonquery.js'
 import {LeafletMap, TileLayer, Marker, LayerGroup, LayersControl, DefaultIcon, Polygon} from 'leaflet';
+import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
 // ============================================================================
 // Map
@@ -44,6 +45,17 @@ neighbourhoods_list.pop() // remove null
 // Local area boundaries
 const local_area_boundaries = await loadData("local-area-boundary")
 // console.log(local_area_boundaries[0])
+
+// ============================================================================
+// Stats
+// ============================================================================
+
+// Stats wishlist:
+// Total number of trees
+// Histogram of tree heights
+// Neighbourhood with most trees
+// Most populous tree
+// Top 3 trees by species
 
 // ============================================================================
 // Make list of neignourhoods
@@ -94,8 +106,9 @@ const build_tree_list = function(list_by, selected_neighbourhood, word_search) {
   const all_trees = jsonquery(trees, query)
   const tree_names = jsonquery(all_trees, "keys()")
   number_of_results_div.innerText = `Number of Results: ${tree_names.length}`
+
+  // Build list of tree names and qauntity
   tree_names.forEach(tree_name => {
-    // Build list of tree names and qauntity
     const number_of_trees = all_trees[tree_name].length
     const limit_trees = number_of_trees > 1001
     const row = document.createElement('tr')
@@ -121,7 +134,7 @@ const build_tree_list = function(list_by, selected_neighbourhood, word_search) {
           <table>
             <tr>
               <td><b>Common Name:</b></td>
-              <td>${tree.common_name}</td>
+              <td><a target="_blank" href="https://www.google.com/search?q=${tree.common_name.replace(' ', '+')}+tree">${tree.common_name}</a></td>
             </tr>
             <tr>
               <td><b>Species:</b></td>
@@ -151,7 +164,7 @@ const build_tree_list = function(list_by, selected_neighbourhood, word_search) {
 // ============================================================================
 // submit form
 // ============================================================================
-
+var current_polygon;
 const handleSubmit = function(e) {
   if (e) {
     e.preventDefault()
@@ -165,16 +178,21 @@ const handleSubmit = function(e) {
   const word_search = document.querySelector("input[name='word-search']").value
 
   // Add neighbourhood polygon if requested
-  remove_all_polygons()
-  if (selected_neighbourhood != "All") {
-    const area_polygon_coords = jsonquery(local_area_boundaries, `filter(.name == "${selected_neighbourhood}")`)[0].geom.geometry.coordinates[0]
-    area_polygon_coords.pop() // Remove last coordinate
-    // Reverse coordinates to be lat lon
-    const area_polygon_coords_latlon = area_polygon_coords.map(c => c.reverse())
-    const area_polygon = new Polygon(area_polygon_coords_latlon)
-    polygon_layer_group.addLayer(area_polygon)
-    // zoom the map to the polygon
-    map.fitBounds(area_polygon.getBounds());
+  if (selected_neighbourhood != current_polygon) {
+    remove_all_polygons()
+    if (selected_neighbourhood != "All") {
+      current_polygon = selected_neighbourhood;
+      const area_polygon_coords = jsonquery(local_area_boundaries, `filter(.name == "${selected_neighbourhood}")`)[0].geom.geometry.coordinates[0]
+      area_polygon_coords.pop() // Remove last coordinate
+      // Reverse coordinates to be lat lon
+      const area_polygon_coords_latlon = area_polygon_coords.map(c => c.reverse())
+      const area_polygon = new Polygon(area_polygon_coords_latlon)
+      polygon_layer_group.addLayer(area_polygon)
+      // zoom the map to the polygon
+      map.fitBounds(area_polygon.getBounds());
+    } else {
+      current_polygon = null
+    }
   }
 
   remove_all_pins()

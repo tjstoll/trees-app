@@ -30,6 +30,9 @@
   <!-- <header>
     <h1>Vancouver Trees</h1>
   </header> -->
+
+  <button id="menu">Menu</button>
+
   <div id="app">
     <div id="list">
       <form id="search">
@@ -60,17 +63,19 @@
         <input type="submit" id="submit"></input>
       </form>
 
-      <div>
-        <button id="btn-open-search">Open Search</button>
+      <div id="results">
+        <div>
+          <button id="btn-open-search">Open Search</button>
+        </div>
+  
+        <div>
+          <p id="number-of-results"></p>
+        </div>
+  
+        <table id="tree-list">
+  
+        </table>
       </div>
-
-      <div>
-        <p id="number-of-results"></p>
-      </div>
-
-      <table id="tree-list">
-
-      </table>
     </div>
 
     <div id="map"></div>
