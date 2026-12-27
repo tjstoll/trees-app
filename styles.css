@@ -1,6 +1,7 @@
 body {
   margin: 0;
   font-family: Verdana, Geneva, Tahoma, sans-serif;
+  font-size: 8pt;
 }
 /* header {
   position: fixed;
@@ -15,6 +16,12 @@ h1 {
 
 html, body {
   height: 100vh;
+}
+button {
+  font-size: inherit;
+}
+button:hover {
+  cursor: pointer;
 }
 
 #app {
@@ -91,4 +98,21 @@ th {
   z-index: 2;
   right: 0;
   margin: 15px;
+}
+
+#stats {
+  display: none;
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 2;
+  background-color: white;
+  border: 1px solid grey;
+  border-radius: 10px;
+  top: 0;
+  place-self: center;
+  width: 95vw;
+  height: 95vh;
+  margin: 2.5vh 2.5vw;
+  padding: 15px;
+  overflow-y: scroll;
 }

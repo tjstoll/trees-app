@@ -1,6 +1,6 @@
 import { jsonquery } from './node_modules/@jsonquerylang/jsonquery/lib/jsonquery.js'
 import {LeafletMap, TileLayer, Marker, LayerGroup, LayersControl, DefaultIcon, Polygon} from 'leaflet';
-import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
+import * as Plot from "https://esm.sh/@observablehq/plot@0.6";
 
 // ============================================================================
 // Map
@@ -40,8 +40,10 @@ async function loadData(filename) {
 // Trees
 const trees = await loadData("public-trees")
 // console.log(jsonquery(trees, 'filter(regex(.common_name, "cherry", "i"))'))
-const neighbourhoods_list = jsonquery(trees, "sort(.local_area) | groupBy(.local_area) | keys()")
+const neighbourhoods = jsonquery(trees, "sort(.local_area) | groupBy(.local_area)")
+const neighbourhoods_list = jsonquery(neighbourhoods, "keys()")
 neighbourhoods_list.pop() // remove null
+// console.log(neighbourhoods)
 // Local area boundaries
 const local_area_boundaries = await loadData("local-area-boundary")
 // console.log(local_area_boundaries[0])
@@ -51,16 +53,72 @@ const local_area_boundaries = await loadData("local-area-boundary")
 // ============================================================================
 
 // Stats wishlist:
-// Total number of trees
-// Histogram of tree heights
-// Neighbourhood with most trees
-// Most populous tree
-// Top 3 trees by species
 
+const buildStats = function() {
+  // Total number of trees
+  const number_of_trees_div = document.getElementById("number-of-trees")
+  number_of_trees_div.innerText = new Intl.NumberFormat("en-US", {style: "decimal"}).format(trees.length)
+  
+  // Number of Trees by neighbourhood
+  const trees_by_hood = Plot.plot({
+    y: {label: null},
+    x: {label: "Number of Trees"},
+    marginLeft: 150,
+    grid: true,
+    marks: [
+      Plot.frame(),
+      Plot.barX(
+        trees,
+        Plot.groupY(
+          {x: "count"}, 
+          {y: "local_area", fill: "green", sort: {y: "x", order: "descending"}})
+      )
+    ]
+  })
+  const neighbour_trees_plot_div = document.getElementById("neighbourhood-trees-plot")
+  neighbour_trees_plot_div.append(trees_by_hood)
+  // Most populous tree
+  // Top 3 trees by species
+  
+  // Histogram of tree heights
+  const height_plot = Plot.plot({
+    y: {label: "Number of Trees"},
+    x: {label: "Height (m)"},
+    grid: true,
+    marks: [
+      Plot.frame(),
+      Plot.rectY(
+        trees,
+        Plot.binX(
+          {y: "count"},
+          {x: "height_m", thresholds: 30, fill: "green"}
+        )
+      ),
+      Plot.ruleY([0])
+    ]
+  })
+  const height_plot_div = document.getElementById("height-plot")
+  height_plot_div.append(height_plot)
+}
+
+buildStats()
+
+const open_stats_btn = document.getElementById("btn-open-stats")
+const stats_div = document.getElementById("stats")
+open_stats_btn.addEventListener("click", e => {
+  e.preventDefault()
+  stats_div.style.display = "block"
+})
+
+const close_stats_btn = document.getElementById("btn-close-stats")
+close_stats_btn.addEventListener("click", e => {
+  e.preventDefault()
+  stats_div.style.display = "none"
+})
 // ============================================================================
 // Make list of neignourhoods
 // ============================================================================
-const neighbourhoods = document.getElementById("local_area")
+const local_area = document.getElementById("local_area")
 neighbourhoods_list.forEach(neighbourhood => {
   const div = document.createElement("div")
   const input = document.createElement("input")
@@ -76,7 +134,7 @@ neighbourhoods_list.forEach(neighbourhood => {
 
   div.appendChild(input)
   div.appendChild(label)
-  neighbourhoods.appendChild(div)
+  local_area.appendChild(div)
 });
 
 // ============================================================================
