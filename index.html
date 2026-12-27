@@ -27,12 +27,22 @@
   <title>Vanny Trees</title>
 </head>
 <body>
-  <!-- <header>
-    <h1>Vancouver Trees</h1>
-  </header> -->
-
-  <button id="menu">Menu</button>
-
+  <div id="about">
+    <button id="btn-close-about">Close</button>
+    <h2>About</h2>
+    <p>Explore and learn about the trees of Vancouver!</p>
+    <h3>Datasets</h3>
+    <ul>
+      <li><a href="https://opendata.vancouver.ca/explore/assets/public-trees/" target="_blank">Vancouver Public Trees</a></li>
+      <li><a href="https://opendata.vancouver.ca/explore/assets/local-area-boundary/" target="_blank">Vancouver Local Area Boundary</a></li>
+    </ul>
+    <h3>Tech Stack</h3>
+    <ul>
+      <li><a href="https://leafletjs.com/" target="_blank">Leaflet JS</a></li>
+      <li><a href="https://jsonquerylang.org/" target="_blank">JSON Query</a></li>
+      <li><a href="https://observablehq.github.io/plot/" target="_blank">Observable Plot</a></li>
+    </ul>
+  </div>
   <div id="stats">
     <button id="btn-close-stats">Close Stats</button>
     <h2>Stats</h2>
@@ -54,7 +64,7 @@
     <div id="list">
       <form id="search">
         <button id="btn-close-search">Close Search</button>
-        <input type="text" name="word-search" id="word-search" placeholder="Search by word...">
+        <input type="text" name="word-search" id="word-search" placeholder="Search by keyword...">
         <fieldset id="list-by">
           <legend>List By:</legend>
           <div>
@@ -84,6 +94,7 @@
         <div>
           <button id="btn-open-search">Search</button>
           <button id="btn-open-stats">Stats</button>
+          <button id="btn-open-about">About</button>
         </div>
   
         <div>

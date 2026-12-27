@@ -107,7 +107,7 @@ const open_stats_btn = document.getElementById("btn-open-stats")
 const stats_div = document.getElementById("stats")
 open_stats_btn.addEventListener("click", e => {
   e.preventDefault()
-  stats_div.style.display = "block"
+  stats_div.style.display = "flex"
 })
 
 const close_stats_btn = document.getElementById("btn-close-stats")
@@ -261,6 +261,18 @@ const handleSubmit = function(e) {
 const submit = document.getElementById("submit")
 submit.addEventListener("click", handleSubmit)
 
+// ============================================================================
+// About
+// ============================================================================
+const about_div = document.getElementById("about")
+const open_about_btn = document.getElementById("btn-open-about")
+open_about_btn.addEventListener("click", e => {
+  about_div.style.display = "flex";
+})
+const close_about_btn = document.getElementById("btn-close-about")
+close_about_btn.addEventListener("click", e => {
+  about_div.style.display = "none";
+})
 // ============================================================================
 // UI Controls
 // ============================================================================

@@ -71,7 +71,7 @@ th {
 }
 
 
-#search {
+#search, #stats, #about {
   box-sizing: border-box;
   display: none;
   flex-direction: column;
@@ -92,16 +92,8 @@ th {
   box-shadow: 0px 0px 20px black;
 }
 
-#menu {
-  /* all: unset; */
-  position: fixed;
-  z-index: 2;
-  right: 0;
-  margin: 15px;
-}
-
-#stats {
-  display: none;
+/* #stats {
+  display: block;
   box-sizing: border-box;
   position: fixed;
   z-index: 2;
@@ -115,4 +107,10 @@ th {
   margin: 2.5vh 2.5vw;
   padding: 15px;
   overflow-y: scroll;
+} */
+#stats div {
+  padding: 1em 0;
+}
+#stats div:not(:last-child) {
+  border-bottom: 1px solid grey;
 }
