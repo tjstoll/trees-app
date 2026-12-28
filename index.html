@@ -11,7 +11,7 @@
 	integrity="sha256-WdbqLCPNz8wdI4pj0sgfro615mrVokisx2mybHOChVA=" crossorigin="anonymous">
 
   <!-- bootstrap -->
-  <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous"> -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
   
   <script type="importmap">
     {
@@ -27,96 +27,191 @@
   <title>Vanny Trees</title>
 </head>
 <body>
-  <div id="about">
-    <button id="btn-close-about">Close</button>
-    <h2>About</h2>
-    <p>Explore and learn about the trees of Vancouver!</p>
-    <h3>Datasets</h3>
-    <ul>
-      <li><a href="https://opendata.vancouver.ca/explore/assets/public-trees/" target="_blank">Vancouver Public Trees</a></li>
-      <li><a href="https://opendata.vancouver.ca/explore/assets/local-area-boundary/" target="_blank">Vancouver Local Area Boundary</a></li>
-    </ul>
-    <h3>Tech Stack</h3>
-    <ul>
-      <li><a href="https://leafletjs.com/" target="_blank">Leaflet JS</a></li>
-      <li><a href="https://jsonquerylang.org/" target="_blank">JSON Query</a></li>
-      <li><a href="https://observablehq.github.io/plot/" target="_blank">Observable Plot</a></li>
-    </ul>
-  </div>
-  <div id="stats">
-    <button id="btn-close-stats">Close Stats</button>
-    <h2>Stats</h2>
 
-    <div>
-      <h3>Total Number of Trees: <span id="number-of-trees"></span></h3>
-    </div>
-    <div>
-      <h3>Number of Trees By Neighbourhood</h3>
-      <div id="neighbourhood-trees-plot"></div>
-    </div>
-    <div>
-      <h3>Height of Trees in Vancouver</h3>
-      <div id="height-plot"></div>
-    </div>
-  </div>
-
-  <div id="app">
-    <div id="list">
-      <form id="search">
-        <button id="btn-close-search">Close Search</button>
-        <input type="text" name="word-search" id="word-search" placeholder="Search by keyword...">
-        <fieldset id="list-by">
-          <legend>List By:</legend>
-          <div>
-            <input type="radio" name="name" id="common_name" value="common_name" checked>
-            <label for="common-name">Common Name</label>
-          </div>
-          <div>
-            <input type="radio" name="name" id="species" value="species_name">
-            <label for="species">Species</label>
-          </div>
-          <div>
-            <input type="radio" name="name" id="genus" value="genus_name">
-            <label for="genus">Genus</label>
-          </div>
-        </fieldset>
-        <fieldset id="local_area">
-          <legend>Neighbourhood:</legend>
-          <div>
-            <input type="radio" name="local_area" id="all" value="All" checked>
-            <label for="neighbourhood">All</label>
-          </div>
-        </fieldset>
-        <fieldset id="park_names">
-          <legend>Specify Park:</legend>
-          <div>
-            <input type="radio" name="park_name" id="none" value="None" checked>
-            <label for="none">None</label>
-          </div>
-        </fieldset>
-        <input type="submit" id="submit"></input>
-      </form>
-
-      <div id="results">
-        <div>
-          <button id="btn-open-search">Search</button>
-          <button id="btn-open-stats">Stats</button>
-          <button id="btn-open-about">About</button>
-        </div>
-  
-        <div>
-          <p id="number-of-results"></p>
-        </div>
-  
-        <table id="tree-list">
-  
-        </table>
+  <header>
+    <nav class="navbar" data-bs-theme="dark">
+      <div class="container-fluid">
+        <h1 class="navbar-brand">Vancouver Trees</h1>
+        <ul class="navbar-nav">
+          <li class="nav-item" data-bs-theme="dark">
+            <button class="btn-solid theme-secondary" data-bs-toggle="menu" aria-expanded="false">
+              Menu
+            </button>
+            <div class="menu">
+              <a class="menu-item" data-bs-toggle="dialog" data-bs-target="#howToDialog">How To</a>
+              <a class="menu-item" data-bs-toggle="dialog" data-bs-target="#statsDialog">Stats</a>
+              <a class="menu-item" data-bs-toggle="dialog" data-bs-target="#aboutDialog">About</a>
+              <a class="menu-item" data-bs-toggle="dialog" data-bs-target="#sourcesDialog">Sources</a>
+            </div>
+          </li>
+        </ul>
       </div>
-    </div>
+    </nav>
+  </header>
 
-    <div id="map"></div>
-  </div>
-  <!-- <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script> -->
+  <aside>
+    <!-- How To -->
+    <dialog class="dialog dialog-scrollable" id="howToDialog" aria-labelledby="howToDialogLabel">
+      <div class="dialog-header">
+        <h1 class="dialog-title" id="howToDialogLabel" tabindex="-1" autofocus>How To Use Vancouver Trees</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+      </div>
+      <div class="dialog-body">
+        <p>This is some placeholder content to show the scrolling behavior for dialogs. We use repeated line breaks to demonstrate how content can exceed the dialog’s inner height, showing scrolling within the body while the header and footer remain fixed.</p>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <p>This content should appear at the bottom after you scroll.</p>
+      </div>
+    </dialog>
+
+    <!-- Stats -->
+    <dialog class="dialog dialog-scrollable" id="statsDialog" aria-labelledby="statsDialogLabel">
+      <div class="dialog-header">
+        <h1 class="dialog-title" id="statsDialogLabel" tabindex="-1" autofocus>Stats</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+      </div>
+      <div class="dialog-body">
+        <p>This is some placeholder content to show the scrolling behavior for dialogs. We use repeated line breaks to demonstrate how content can exceed the dialog’s inner height, showing scrolling within the body while the header and footer remain fixed.</p>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <p>This content should appear at the bottom after you scroll.</p>
+      </div>
+    </dialog>
+
+    <!-- About -->
+    <dialog class="dialog dialog-scrollable" id="aboutDialog" aria-labelledby="aboutDialogLabel">
+      <div class="dialog-header">
+        <h1 class="dialog-title" id="statsDialogLabel" tabindex="-1" autofocus>About</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+      </div>
+      <div class="dialog-body">
+        <p>This is some placeholder content to show the scrolling behavior for dialogs. We use repeated line breaks to demonstrate how content can exceed the dialog’s inner height, showing scrolling within the body while the header and footer remain fixed.</p>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <p>This content should appear at the bottom after you scroll.</p>
+      </div>
+    </dialog>
+
+    <!-- Sources -->
+    <dialog class="dialog dialog-scrollable" id="sourcesDialog" aria-labelledby="sourcesDialogLabel">
+      <div class="dialog-header">
+        <h1 class="dialog-title" id="sourcesDialogLabel" tabindex="-1" autofocus>Sources</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+      </div>
+      <div class="dialog-body">
+        <p>This is some placeholder content to show the scrolling behavior for dialogs. We use repeated line breaks to demonstrate how content can exceed the dialog’s inner height, showing scrolling within the body while the header and footer remain fixed.</p>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+        <p>This content should appear at the bottom after you scroll.</p>
+      </div>
+    </dialog>
+  </aside>
+
+  <main>
+    <div class="accordion accordion-sm accordion-flush">
+      <details class="accordion-item">
+        <summary class="accordion-header">
+          Map
+          <svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+        </summary>
+        <div class="accordion-body map-area">
+          <div id="map"></div>
+        </div>
+      </details>
+      <details class="accordion-item" name="results" open>
+        <summary class="accordion-header">
+          Details
+          <svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+        </summary>
+        <div class="accordion-body">
+          <button class="btn-solid theme-default" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
+            Search
+          </button>
+          <div class="collapse" id="collapseExample">
+            <div class="card card-body">
+              Some placeholder content for the collapse component. This panel is hidden by default but revealed when the user activates the relevant trigger.
+            </div>
+          </div>
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Count</th>
+                <th scope="col">Name</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">1</th>
+                <td>Otto</td>
+                <td>@mdo</td>
+              </tr>
+              <tr>
+                <th scope="row">2</th>
+                <td>Thornton</td>
+                <td>@fat</td>
+              </tr>
+              <tr>
+                <th scope="row">3</th>
+                <td>Doe</td>
+                <td>@social</td>
+              </tr>
+              <tr>
+                <th scope="row">3</th>
+                <td>Doe</td>
+                <td>@social</td>
+              </tr>
+              <tr>
+                <th scope="row">3</th>
+                <td>Doe</td>
+                <td>@social</td>
+              </tr>
+              <tr>
+                <th scope="row">3</th>
+                <td>Doe</td>
+                <td>@social</td>
+              </tr>
+              <tr>
+                <th scope="row">3</th>
+                <td>Doe</td>
+                <td>@social</td>
+              </tr>
+              <tr>
+                <th scope="row">3</th>
+                <td>Doe</td>
+                <td>@social</td>
+              </tr>
+              <tr>
+                <th scope="row">3</th>
+                <td>Doe</td>
+                <td>@social</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <!-- Bootstrap -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <!-- App -->
   <script src="trees.js" type="module"></script>
 </body>
 </html>

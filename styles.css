@@ -24,13 +24,17 @@ button:hover {
   cursor: pointer;
 }
 
+.map-area {
+  padding: 0;
+}
+
 #app {
   display: flex;
   flex-direction: column-reverse;
 }
 
 #map {
-  height: 60vh;
+  height: 50vh;
 }
 
 #list {
@@ -50,14 +54,11 @@ td,th {
   padding: 5px;
 }
 
-td:first-child {
+td:first-child, th:first-child {
   text-align: right;
 }
 td:last-child, th:last-child {
   padding-left: 15px;
-}
-th {
-  text-align: left;
 }
 
 #results {
