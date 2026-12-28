@@ -19,6 +19,8 @@ const marker_layer_group = new LayerGroup()
 marker_layer_group.addTo(map)
 const polygon_layer_group = new LayerGroup()
 polygon_layer_group.addTo(map)
+const park_layer_group = new LayerGroup()
+park_layer_group.addTo(map)
 
 const remove_all_pins = function() {
   marker_layer_group.clearLayers()
@@ -26,6 +28,10 @@ const remove_all_pins = function() {
 
 const remove_all_polygons = function() {
   polygon_layer_group.clearLayers()
+}
+
+const remove_all_parks = function() {
+  park_layer_group.clearLayers()
 }
 
 // ============================================================================
@@ -39,15 +45,16 @@ async function loadData(filename) {
 
 // Trees
 const trees = await loadData("public-trees")
-// console.log(jsonquery(trees, 'filter(regex(.common_name, "cherry", "i"))'))
 const neighbourhoods = jsonquery(trees, "sort(.local_area) | groupBy(.local_area)")
 const neighbourhoods_list = jsonquery(neighbourhoods, "keys()")
 neighbourhoods_list.pop() // remove null
-// console.log(neighbourhoods)
+
 // Local area boundaries
 const local_area_boundaries = await loadData("local-area-boundary")
-// console.log(local_area_boundaries[0])
 
+// Park boundaries
+const parks = await loadData("parks-polygon-representation")
+// console.log(parks[0])
 // ============================================================================
 // Stats
 // ============================================================================
@@ -115,6 +122,7 @@ close_stats_btn.addEventListener("click", e => {
   e.preventDefault()
   stats_div.style.display = "none"
 })
+
 // ============================================================================
 // Make list of neignourhoods
 // ============================================================================
@@ -136,6 +144,30 @@ neighbourhoods_list.forEach(neighbourhood => {
   div.appendChild(label)
   local_area.appendChild(div)
 });
+
+// ============================================================================
+// Make list of parks
+// ============================================================================
+const park_names_search = document.getElementById("park_names")
+const park_names = jsonquery(parks, 'sort(.park_name) | map(.park_name)')
+park_names.pop() // remove null
+park_names.forEach(park => {
+  const div = document.createElement("div")
+  const input = document.createElement("input")
+  const label = document.createElement("label")
+
+  input.type = "radio"
+  input.name = "park_name"
+  input.value = park
+  input.id = park.replace(" ", "-")
+
+  label.for = "park_name"
+  label.innerText = park
+
+  div.appendChild(input)
+  div.appendChild(label)
+  park_names_search.appendChild(div)
+})
 
 // ============================================================================
 // Make list of tree names
