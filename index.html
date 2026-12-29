@@ -126,10 +126,10 @@
 
   <main>    
     <div id="control-btns" class="btn-group-vertical btn-group-divider" role="group" aria-label="Basic example">
-      <button type="button" class="btn-solid theme-default" data-bs-toggle="dialog" data-bs-target="#search" aria-controls="search">
+      <button type="button" class="btn-solid" data-bs-toggle="dialog" data-bs-target="#search" aria-controls="search">
         <i class="bi bi-search"></i>
       </button>
-      <button type="button" class="btn-solid theme-default" data-bs-toggle="drawer" data-bs-target="#results" aria-controls="results">
+      <button type="button" class="btn-solid" data-bs-toggle="drawer" data-bs-target="#results" aria-controls="results">
         <i class="bi bi-table"></i>
       </button>
     </div>
@@ -145,22 +145,22 @@
           <form>
             <!-- Keyword search -->
             <div class="form-group">
-              <input type="text" class="form-control" placeholder="Search by keyword...">
+              <input type="text" class="form-control" placeholder="Search by keyword..." name="keyword">
             </div>
 
             <!-- List By -->
             <div class="form-group">
               <label class="form-label">List by:</label>
               <div class="form-field">
-                <input type="radio" id="common_name" class="radio" name="list_by" required />
+                <input type="radio" id="common_name" class="radio" name="list_by" value="common_name" checked required />
                 <label for="list-by">Common Name</label>
               </div>
               <div class="form-field">
-                <input type="radio" id="species_name" class="radio" name="list_by" required />
+                <input type="radio" id="species_name" class="radio" name="list_by" value="species_name" required />
                 <label for="species_name">Species</label>
               </div>
               <div class="form-field">
-                <input type="radio" id="genus_name" class="radio" name="list_by" required />
+                <input type="radio" id="genus_name" class="radio" name="list_by" value="genus_name" required />
                 <label for="genus_name">Genus</label>
               </div>
             </div>
@@ -169,82 +169,14 @@
             <div class="form-group">
               <label class="form-label">Neighbourhood:</label>
               <div class="form-field">
-                <input type="radio" id="hastings_sunrise" class="radio" name="neighbourhood_list" required />
-                <label for="hastings_sunrise">Hastings-Sunrise</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="mount_pleasant" class="radio" name="neighbourhood_list" required />
-                <label for="mount_pleasant">Mount Pleasant</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="kensington" class="radio" name="neighbourhood_list" required />
-                <label for="kensington">Kensington-Cedar College</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="hastings_sunrise" class="radio" name="neighbourhood_list" required />
-                <label for="hastings_sunrise">Hastings-Sunrise</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="mount_pleasant" class="radio" name="neighbourhood_list" required />
-                <label for="mount_pleasant">Mount Pleasant</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="kensington" class="radio" name="neighbourhood_list" required />
-                <label for="kensington">Kensington-Cedar College</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="hastings_sunrise" class="radio" name="neighbourhood_list" required />
-                <label for="hastings_sunrise">Hastings-Sunrise</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="mount_pleasant" class="radio" name="neighbourhood_list" required />
-                <label for="mount_pleasant">Mount Pleasant</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="kensington" class="radio" name="neighbourhood_list" required />
-                <label for="kensington">Kensington-Cedar College</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="hastings_sunrise" class="radio" name="neighbourhood_list" required />
-                <label for="hastings_sunrise">Hastings-Sunrise</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="mount_pleasant" class="radio" name="neighbourhood_list" required />
-                <label for="mount_pleasant">Mount Pleasant</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="kensington" class="radio" name="neighbourhood_list" required />
-                <label for="kensington">Kensington-Cedar College</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="hastings_sunrise" class="radio" name="neighbourhood_list" required />
-                <label for="hastings_sunrise">Hastings-Sunrise</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="mount_pleasant" class="radio" name="neighbourhood_list" required />
-                <label for="mount_pleasant">Mount Pleasant</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="kensington" class="radio" name="neighbourhood_list" required />
-                <label for="kensington">Kensington-Cedar College</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="hastings_sunrise" class="radio" name="neighbourhood_list" required />
-                <label for="hastings_sunrise">Hastings-Sunrise</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="mount_pleasant" class="radio" name="neighbourhood_list" required />
-                <label for="mount_pleasant">Mount Pleasant</label>
-              </div>
-              <div class="form-field">
-                <input type="radio" id="kensington" class="radio" name="neighbourhood_list" required />
-                <label for="kensington">Kensington-Cedar College</label>
+                <input type="radio" id="all_neighbourhoods" class="radio" name="neighbourhood_list"  value="All_Neighbourhoods" checked required />
+                <label for="all_neighbourhoods">All</label>
               </div>
             </div>
           </form>
         </div>
         <div class="dialog-footer">
-          <button type="button" class="btn-solid theme-primary">Apply</button>
+          <button type="button" class="btn-solid theme-primary" id="apply-search-btn">Apply</button>
         </div>
       </dialog>
 
@@ -259,86 +191,11 @@
             <thead>
               <tr>
                 <th scope="col">#</th>
-                <th scope="col">First</th>
-                <th scope="col">Last</th>
+                <th scope="col">Count</th>
+                <th scope="col" id="list_by_header"></th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <th scope="row">1</th>
-                <td>Mark</td>
-                <td>Otto</td>
-              </tr>
-              <tr>
-                <th scope="row">2</th>
-                <td>Jacob</td>
-                <td>Thornton</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
-              <tr>
-                <th scope="row">3</th>
-                <td>John</td>
-                <td>Doe</td>
-              </tr>
+            <tbody class="table-group-divider" id="tree_list_table">
             </tbody>
           </table>
         </div>

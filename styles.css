@@ -2,12 +2,19 @@ body {
   margin: 0;
   font-family: Verdana, Geneva, Tahoma, sans-serif;
   font-size: 8pt;
+  --bs-radius-5: 0.5rem;
+  --bs-spacer: 1rem;
+  --bs-primary-base: var(--bs-green-500);
+  --bs-primary-bg: var(--bs-primary-base);
+  --bs-primary-bg-subtle: light-dark(var(--bs-green-100), var(--bs-green-900));
+  --bs-primary-fg: light-dark(var(--bs-green-600), var(--bs-green-400));
+  --bs-primary-border: light-dark(var(--bs-green-300), var(--bs-green-600));
 }
 
 html, body {
   height: 100%;
   /* overflow-y: hidden; */
-  background-color: green;
+  background-color: darkgreen;
 }
 body {
   display: flex;
@@ -37,4 +44,12 @@ main {
 
 .form-group {
   margin-bottom: 2em;
+}
+
+.marker_table tr td:first-child {
+  text-align: right;
+}
+
+.marker_table tr td:last-child {
+  padding-left: 1em;
 }
